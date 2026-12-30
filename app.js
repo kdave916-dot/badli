@@ -125,6 +125,7 @@ soon:["Membership opens soon.","સભ્યપદ જલ્દી શરૂ થ
 freeP:["Your first two workers are free.","પહેલા બે કામદાર ફ્રી.","पहले दो कामगार मुफ़्त।"],
 notM:["No active membership","સભ્યપદ ચાલુ નથી","सदस्यता चालू नहीं है"],
 eNet:["No connection. Try again.","કનેક્શન નથી. ફરી પ્રયત્ન કરો.","कनेक्शन नहीं है। फिर कोशिश कीजिए।"],
+eSms:["We could not send the SMS. Check the number or try later.","SMS મોકલી શકાયો નહીં. નંબર તપાસો કે પછી પ્રયત્ન કરો.","SMS नहीं भेजा जा सका। नंबर जाँचें या बाद में कोशिश करें।"],
 eCode:["That code is wrong or old.","કોડ ખોટો કે જૂનો છે.","कोड गलत या पुराना है।"],
 eWait:["Too many tries. Wait a minute.","ઘણી વાર પ્રયત્ન થયો. એક મિનિટ રાહ જુઓ.","बहुत बार कोशिश हुई। एक मिनट रुकिए।"],
 eBusy:["They are no longer free. Choose someone else.","તે હવે ફ્રી નથી. બીજા કોઈને પસંદ કરો.","वे अब खाली नहीं हैं। किसी और को चुनिए।"],
@@ -220,7 +221,7 @@ async function refresh(){if(busy||!M||document.hidden)return;const b=JSON.string
 setInterval(refresh,10000);document.addEventListener('visibilitychange',refresh);
 
 /* login: ask for a code, check it, then carry on with what the person was doing */
-async function code(ph,then){if(!db)throw Error('net');const{error}=await db.auth.signInWithOtp({phone:'+91'+ph});if(error){err=error.status===429?t('eWait'):t('eNet');return}sheet={k:'code',ph,then}}
+async function code(ph,then){if(!db)throw Error('net');const{error}=await db.auth.signInWithOtp({phone:'+91'+ph});if(error){err=error.status===429?t('eWait'):error.status?t('eSms'):t('eNet');return}sheet={k:'code',ph,then}}
 const saveWorker=async()=>{const d=S.dw;await rpc('save_worker',{p_name:d.n,p_area:d.a,p_roles:d.r,p_exp:d.e,p_pay:d.p,p_adult:d.ok});await sync();sheet=null;S.view='worker'};
 const saveCafe=async w=>{if(!M.cafe||S.dc.n.trim()&&S.dc.n.trim()!==M.cafe.n)await rpc('save_cafe',{p_name:S.dc.n.trim()||M.cafe.n,p_area:S.ar<0?0:S.ar});await sync();w?openAsk(w):sheet=null};
 const openAsk=w=>{const d=new Date(Date.now()+30*6e4);d.setMinutes(d.getMinutes()<30?30:60);const late=d.toLocaleDateString('en-CA')!==new Date().toLocaleDateString('en-CA');sheet={k:'ask',w:w.w,role:w.role,start:late?'23:30':d.toTimeString().slice(0,5)}};
